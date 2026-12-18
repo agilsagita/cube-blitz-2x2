@@ -95,8 +95,9 @@ def load_table(path):
 
 def solve_case(line, tab):
     """one scramble line -> the exact minimum turn count"""
+    fields = line.split()
     s = SOLVED
-    for t in line.split()[1:]:
+    for t in fields[1:]:
         s = apply(s, TOK[t])
     key = rank_of(s)
     k2 = key << 3
