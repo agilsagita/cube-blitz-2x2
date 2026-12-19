@@ -17,7 +17,8 @@ solved (1, 9, 54, 321, 1847, 9992, 50136 states by distance).  A scramble of
 at most 7 turns reaches a state at distance at most 7, so a state absent from
 the table is at distance exactly 7.
 """
-import base64
+import binascii
+import bisect
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,26 +89,19 @@ def rank_of(s):
 
 
 def load_table(path):
+    """the ranked distance table as a C-level uint32 view (no per-row objects)"""
     with open(path, "rb") as f:
-        raw = base64.b64decode(f.read())
+        raw = binascii.a2b_base64(f.read())
     return memoryview(raw).cast("I")
 
 
 def solve_case(line, tab):
     """one scramble line -> the exact minimum turn count"""
-    fields = line.split()
     s = SOLVED
-    for t in fields[1:]:
+    for t in line.split()[1:]:
         s = apply(s, TOK[t])
     key = rank_of(s)
-    k2 = key << 3
-    lo, hi = 0, len(tab)
-    while lo < hi:
-        mid = (lo + hi) >> 1
-        if tab[mid] < k2:
-            lo = mid + 1
-        else:
-            hi = mid
+    lo = bisect.bisect_left(tab, key << 3)
     if lo < len(tab) and tab[lo] >> 3 == key:
         return tab[lo] & 7
     return 7
